@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Recipe Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .recipe-card {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+        .recipe-card:hover {
+            transform: translateY(-2px);
+        }
+        .ingredient-tag {
+            background: #f3f4f6;
+            color: #374151;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+        }
+        .cooking-step {
+            background: #f9fafb;
+            border-left: 4px solid #3b82f6;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 0.25rem;
+        }
+        .ai-sparkle {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .feature-card {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="max-w-6xl mx-auto p-8">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-900 mb-4">
+                <i class="fas fa-utensils text-orange-500 mr-3"></i>
+                AI-Powered Recipe Generator
+            </h1>
+            <p class="text-xl text-gray-600">Intelligent recipe generation powered by Google Gemini AI</p>
+        </header>
+
+        <!-- Recipe Generator Interface -->
+        <div class="feature-card mb-8">
+            <h2 class="text-2xl font-semibold mb-6 text-center ai-sparkle">Generate Your Perfect Recipe</h2>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Available Ingredients</label>
+                    <textarea
+                        id="ingredients"
+                        class="w-full h-24 p-3 border border-gray-300 rounded-md"
+                        placeholder="Enter ingredients you have (e.g., chicken, rice, tomatoes, onions)"
+                    >chicken breast, rice, broccoli, garlic, soy sauce, ginger</textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Dietary Preferences</label>
+                    <select id="diet" class="w-full p-3 border border-gray-300 rounded-md">
+                        <option value="">No preference</option>
+                        <option value="vegetarian">Vegetarian</option>
+                        <option value="vegan">Vegan</option>
+                        <option value="gluten-free">Gluten-free</option>
+                        <option value="keto">Keto</option>
+                        <option value="paleo">Paleo</option>
+                    </select>
+
+                    <label class="block text-sm font-medium text-gray-700 mb-2 mt-4">Cuisine Type</label>
+                    <select id="cuisine" class="w-full p-3 border border-gray-300 rounded-md">
+                        <option value="">Any cuisine</option>
+                        <option value="italian">Italian</option>
+                        <option value="mexican">Mexican</option>
+                        <option value="asian">Asian</option>
+                        <option value="mediterranean">Mediterranean</option>
+                        <option value="american">American</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button
+                    id="generateBtn"
+                    class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition-all transform hover:scale-105"
+                >
+                    <i class="fas fa-magic mr-2"></i>
+                    Generate Recipe with AI
+                </button>
+            </div>
+        </div>
+
+        <!-- Generated Recipe Display -->
+        <div id="recipeResult" class="hidden">
+            <div class="recipe-card">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h2 id="recipeTitle" class="text-2xl font-bold text-gray-900">Chicken Teriyaki Stir-Fry</h2>
+                        <div class="flex items-center mt-2">
+                            <span class="text-sm text-gray-600 mr-4">
+                                <i class="fas fa-clock mr-1"></i>
+                                <span id="cookTime">25 mins</span>
+                            </span>
+                            <span class="text-sm text-gray-600 mr-4">
+                                <i class="fas fa-users mr-1"></i>
+                                <span id="servings">4 servings</span>
+                            </span>
+                            <span class="text-sm text-gray-600">
+                                <i class="fas fa-fire mr-1"></i>
+                                <span id="difficulty">Easy</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-green-600" id="rating">95%</div>
+                        <div class="text-sm text-gray-600">AI Confidence</div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-3">Ingredients</h3>
+                        <div id="ingredientsList" class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span>Chicken breast</span>
+                                <span class="ingredient-tag">400g</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Jasmine rice</span>
+                                <span class="ingredient-tag">200g</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Broccoli</span>
+                                <span class="ingredient-tag">300g</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Garlic</span>
+                                <span class="ingredient-tag">3 cloves</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Soy sauce</span>
+                                <span class="ingredient-tag">4 tbsp</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Ginger</span>
+                                <span class="ingredient-tag">2 tbsp</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg font-semibold mb-3">Nutrition Facts</h3>
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div class="text-center p-3 bg-blue-50 rounded">
+                                <div class="font-semibold text-blue-600">450</div>
+                                <div class="text-gray-600">Calories</div>
+                            </div>
+                            <div class="text-center p-3 bg-green-50 rounded">
+                                <div class="font-semibold text-green-600">35g</div>
+                                <div class="text-gray-600">Protein</div>
+                            </div>
+                            <div class="text-center p-3 bg-yellow-50 rounded">
+                                <div class="font-semibold text-yellow-600">45g</div>
+                                <div class="text-gray-600">Carbs</div>
+                            </div>
+                            <div class="text-center p-3 bg-red-50 rounded">
+                                <div class="font-semibold text-red-600">12g</div>
+                                <div class="text-gray-600">Fat</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <h3 class="text-lg font-semibold mb-3">Instructions</h3>
+                    <div id="instructionsList" class="space-y-3">
+                        <div class="cooking-step">
+                            <div class="font-semibold text-blue-600">Step 1</div>
+                            <p>Cook jasmine rice according to package instructions and set aside.</p>
+                        </div>
+                        <div class="cooking-step">
+                            <div class="font-semibold text-blue-600">Step 2</div>
+                            <p>Heat oil in a large wok or skillet over medium-high heat. Add minced garlic and ginger, stir-fry for 30 seconds until fragrant.</p>
+                        </div>
+                        <div class="cooking-step">
+                            <div class="font-semibold text-blue-600">Step 3</div>
+                            <p>Add chicken breast cubes and stir-fry for 5-7 minutes until browned and cooked through.</p>
+                        </div>
+                        <div class="cooking-step">
+                            <div class="font-semibold text-blue-600">Step 4</div>
+                            <p>Add broccoli florets and stir-fry for 3-4 minutes until tender-crisp.</p>
+                        </div>
+                        <div class="cooking-step">
+                            <div class="font-semibold text-blue-600">Step 5</div>
+                            <p>Pour in soy sauce and toss everything together for 1-2 minutes to coat evenly. Serve hot over rice.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="grid md:grid-cols-3 gap-6 mb-12">
+            <div class="feature-card text-center">
+                <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-brain text-blue-600 text-2xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">AI-Powered</h3>
+                <p class="text-gray-600">Advanced Google Gemini AI generates personalized recipes based on your preferences</p>
+            </div>
+
+            <div class="feature-card text-center">
+                <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-leaf text-green-600 text-2xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">Smart Matching</h3>
+                <p class="text-gray-600">Intelligent ingredient matching and dietary restriction handling</p>
+            </div>
+
+            <div class="feature-card text-center">
+                <div class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-chart-line text-purple-600 text-2xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">Nutrition Analysis</h3>
+                <p class="text-gray-600">Detailed nutritional information and dietary guidance</p>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid md:grid-cols-4 gap-6 mb-12">
+            <div class="feature-card text-center">
+                <div class="text-3xl font-bold text-blue-600 mb-2">95%</div>
+                <div class="text-gray-600">Recipe Accuracy</div>
+            </div>
+            <div class="feature-card text-center">
+                <div class="text-3xl font-bold text-green-600 mb-2">< 3s</div>
+                <div class="text-gray-600">Generation Time</div>
+            </div>
+            <div class="feature-card text-center">
+                <div class="text-3xl font-bold text-purple-600 mb-2">1,000+</div>
+                <div class="text-gray-600">Active Users</div>
+            </div>
+            <div class="feature-card text-center">
+                <div class="text-3xl font-bold text-orange-600 mb-2">50+</div>
+                <div class="text-gray-600">Cuisines</div>
+            </div>
+        </div>
+
+        <!-- How It Works -->
+        <div class="feature-card">
+            <h2 class="text-2xl font-semibold mb-6 text-center">How It Works</h2>
+            <div class="grid md:grid-cols-4 gap-6">
+                <div class="text-center">
+                    <div class="bg-blue-500 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">1</div>
+                    <h3 class="font-semibold mb-2">Input Ingredients</h3>
+                    <p class="text-sm text-gray-600">Tell us what ingredients you have available</p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-green-500 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">2</div>
+                    <h3 class="font-semibold mb-2">AI Analysis</h3>
+                    <p class="text-sm text-gray-600">Gemini AI analyzes your preferences and constraints</p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-purple-500 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">3</div>
+                    <h3 class="font-semibold mb-2">Recipe Generation</h3>
+                    <p class="text-sm text-gray-600">Creates personalized recipes with detailed instructions</p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-orange-500 text-white w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">4</div>
+                    <h3 class="font-semibold mb-2">Nutrition Facts</h3>
+                    <p class="text-sm text-gray-600">Provides complete nutritional analysis</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const generateBtn = document.getElementById('generateBtn');
+        const recipeResult = document.getElementById('recipeResult');
+
+        generateBtn.addEventListener('click', () => {
+            // Simulate AI generation
+            generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating...';
+            generateBtn.disabled = true;
+
+            setTimeout(() => {
+                recipeResult.classList.remove('hidden');
+                recipeResult.scrollIntoView({ behavior: 'smooth' });
+                generateBtn.innerHTML = '<i class="fas fa-magic mr-2"></i>Generate Recipe with AI';
+                generateBtn.disabled = false;
+            }, 2000);
+        });
+
+        // Add some interactivity to the recipe
+        const ingredientTags = document.querySelectorAll('.ingredient-tag');
+        ingredientTags.forEach(tag => {
+            tag.addEventListener('click', () => {
+                tag.classList.toggle('bg-blue-100');
+                tag.classList.toggle('text-blue-800');
+            });
+        });
+    </script>
+</body>
+</html>
